@@ -378,8 +378,12 @@ InModuleScope ArtifactPreflight {
                 return 302
             }
 
+            $warnings = @()
             Wait-ArtifactArchiveRedirect -ApiUrl 'https://api.github.test' -Repository owner/repo `
-                -GitHubToken 'job-token' -ArtifactIds 41,42 | Should -BeTrue
+                -GitHubToken 'job-token' -ArtifactIds 41,42 -WarningAction SilentlyContinue `
+                -WarningVariable warnings | Should -BeTrue
+            @($warnings).Count | Should -Be 1
+            $warnings[0] | Should -Match 'HTTP 404.*attempt 1/12'
 
             Should -Invoke Get-ArtifactArchiveStatus -Times 1 -Exactly -ParameterFilter {
                 $Uri -eq 'https://api.github.test/repos/owner/repo/actions/artifacts/41/zip' -and
@@ -395,8 +399,12 @@ InModuleScope ArtifactPreflight {
         It 'chooses a final same-run transfer after persistent REST 404 for one immutable ID' {
             Mock Get-ArtifactArchiveStatus { 404 }
 
+            $warnings = @()
             Wait-ArtifactArchiveRedirect -ApiUrl 'https://api.github.test' -Repository owner/repo `
-                -GitHubToken 'job-token' -ArtifactIds 41 | Should -BeFalse
+                -GitHubToken 'job-token' -ArtifactIds 41 -WarningAction SilentlyContinue `
+                -WarningVariable warnings | Should -BeFalse
+            @($warnings).Count | Should -BeGreaterThan 0
+            $warnings[-1] | Should -Match 'Retrying the transfer with the same-run artifact service instead.'
             Should -Invoke Get-ArtifactArchiveStatus -Times 12 -Exactly
             Should -Invoke Start-Sleep -Times 11 -Exactly -ParameterFilter { $Seconds -eq 5 }
         }
@@ -405,7 +413,7 @@ InModuleScope ArtifactPreflight {
             Mock Get-ArtifactArchiveStatus { 404 }
             {
                 Wait-ArtifactArchiveRedirect -ApiUrl 'https://api.github.test' -Repository owner/repo `
-                    -GitHubToken 'job-token' -ArtifactIds 41,42
+                    -GitHubToken 'job-token' -ArtifactIds 41,42 -WarningAction SilentlyContinue
             } | Should -Throw '*artifact 41*HTTP 404*attempt 12/12*'
         }
 
