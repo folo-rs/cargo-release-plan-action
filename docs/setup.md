@@ -44,11 +44,11 @@ Consumer publication and promised native artifact production are unchanged.
 
 `release.json` owns the independent `action_version`, exact `tools` versions,
 installation compiler, installer and native target/runner table. The selected
-combination is action 0.3.1, CRP 0.8.11, checker 0.50.0, Rust 1.98.1 and
+combination is action 0.3.2, CRP 0.9.1, checker 0.50.0, Rust 1.98.1 and
 cargo-binstall 1.23.0. Source canaries use exact CRP candidate source
-0ffa3a874f482f3b982cb4e3fd6c6b6dd2a11205 from the
-[paired Folo dependency candidate](https://github.com/folo-rs/folo/pull/986).
-This source pin does not establish published-package or archive availability.
+ee73dbd882418df7bd4254253d3cd35fad9dfffe from the
+[paired Folo deletion PR](https://github.com/folo-rs/folo/pull/994). This source
+pin does not establish published-package or archive availability.
 
 Validation, installation and consumer workflows use `ubuntu-latest` and
 `windows-latest` for x64 and `macos-latest` for ARM64 to follow GitHub's current
@@ -63,8 +63,8 @@ a supported Rust library API. Source-mode controller versions come from source
 metadata, not executable caches or the published CRP pin; its checker is still
 separately pinned.
 
-The independent action patch increment selects CRP 0.8.11 and its patched URL
-dependency closure without changing action inputs or artifact conversion.
+The independent action patch increment selects CRP 0.9.1 for the paired Folo
+release without changing action inputs or artifact conversion.
 The same pending increment retains bounded visibility retries for same-run
 artifact transfers.
 Native source preparation installs the selected compiler without updating the
@@ -122,7 +122,7 @@ is registered on main. It is not a first-merge bootstrap prerequisite. The same
 validation is already available through the PR checks:
 
 ```powershell
-gh workflow run validate-release.yml --ref CANDIDATE_BRANCH -f version=0.3.1
+gh workflow run validate-release.yml --ref CANDIDATE_BRANCH -f version=0.3.2
 ```
 
 ## Consumer permissions and environment
