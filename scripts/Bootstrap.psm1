@@ -14,6 +14,27 @@ function Invoke-BootstrapCommand {
     }
 }
 
+# Installs the manifest-selected cargo-binstall prerequisite.
+#
+# This shared boundary gives transient bootstrap failures one bounded retry before
+# exposing the result to controller and external-checker installation.
+function Install-CargoBinstallBootstrap {
+    param(
+        [Parameter(Mandatory)][string] $Toolchain,
+        [Parameter(Mandatory)][string] $Version,
+        [Parameter(Mandatory)][string] $Root
+    )
+
+    $arguments = @("+$Toolchain", 'install', 'cargo-binstall', '--version', "=$Version", '--locked', '--root', $Root)
+    try {
+        Invoke-BootstrapCommand cargo $arguments | Out-Host
+    }
+    catch {
+        # A transient bootstrap failure is tolerated once; the blocking retry determines the final result.
+        Invoke-BootstrapCommand cargo $arguments | Out-Host
+    }
+}
+
 function Assert-CommandInputs {
     param(
         [Parameter(Mandatory)][string] $Command,
@@ -138,7 +159,7 @@ function Install-CompatibilityChecker {
             $installerRoot = Join-Path $Settings.Root 'installer'
             $installer = Join-Path $installerRoot "bin/cargo-binstall$suffix"
             if (-not (Test-Path $installer -PathType Leaf)) {
-                Invoke-BootstrapCommand cargo @("+$($Settings.Toolchain)", 'install', 'cargo-binstall', '--version', "=$($release.cargo_binstall_version)", '--locked', '--root', $installerRoot) | Out-Host
+                Install-CargoBinstallBootstrap -Toolchain $Settings.Toolchain -Version $release.cargo_binstall_version -Root $installerRoot
             }
             $originalToolchain = $env:RUSTUP_TOOLCHAIN
             try {
@@ -191,7 +212,7 @@ function Install-ReleasePlan {
     }
     else {
         $binstallRoot = Join-Path $Settings.Root 'installer'
-        Invoke-BootstrapCommand cargo ($cargo + @('install', 'cargo-binstall', '--version', "=$($Settings.BinstallVersion)", '--locked', '--root', $binstallRoot)) | Out-Host
+        Install-CargoBinstallBootstrap -Toolchain $Settings.Toolchain -Version $Settings.BinstallVersion -Root $binstallRoot
         $binstall = Join-Path $binstallRoot "bin/cargo-binstall$suffix"
         # Normal binstall source fallback uses the installation compiler, not the consumer override.
         $originalToolchain = $env:RUSTUP_TOOLCHAIN

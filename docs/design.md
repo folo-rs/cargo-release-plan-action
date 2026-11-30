@@ -19,6 +19,9 @@ A release manifest selects exact application and external-tool versions.
 `binstall` permits normal source fallback, `install` builds the exact published
 package, and `path` builds the explicitly selected source checkout. Source mode
 never restores a released executable cache.
+The bootstrap of the manifest-selected cargo-binstall version retries once after
+failure. A successful installation proceeds immediately, and failure of the retry
+fails the action.
 
 Reusable workflows use the composite from their own exact action-repository
 commit, not from the caller's commit or a separately resolved moving tag. The

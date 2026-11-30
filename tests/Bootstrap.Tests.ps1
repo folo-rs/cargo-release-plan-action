@@ -166,6 +166,39 @@ Describe 'Executable installation' {
         }
     }
 
+    It 'retries a failed cargo-binstall bootstrap once with the same inputs' {
+        $script:Settings.Method = 'binstall'
+        $script:BootstrapAttempts = 0
+        Mock Invoke-BootstrapCommand -ModuleName Bootstrap -ParameterFilter {
+            $Executable -eq 'cargo' -and $Arguments -contains 'cargo-binstall'
+        } {
+            $script:BootstrapAttempts++
+            if ($script:BootstrapAttempts -eq 1) { throw 'Transient bootstrap failure.' }
+        }
+
+        Install-ReleasePlan $script:Settings | Should -Match 'cargo-release-plan'
+        Should -Invoke Invoke-BootstrapCommand -ModuleName Bootstrap -Times 2 -Exactly -ParameterFilter {
+            $Executable -eq 'cargo' -and $Arguments[0] -eq '+1.98.1' -and
+            $Arguments -contains 'cargo-binstall' -and $Arguments -contains '=1.23.0' -and
+            $Arguments -contains '--locked' -and $Arguments -contains '--root'
+        }
+    }
+
+    It 'fails when the cargo-binstall bootstrap retry fails' {
+        $script:Settings.Method = 'binstall'
+        Mock Invoke-BootstrapCommand -ModuleName Bootstrap -ParameterFilter {
+            $Executable -eq 'cargo' -and $Arguments -contains 'cargo-binstall'
+        } { throw 'Persistent bootstrap failure.' }
+
+        { Install-ReleasePlan $script:Settings } | Should -Throw '*Persistent bootstrap failure*'
+        Should -Invoke Invoke-BootstrapCommand -ModuleName Bootstrap -Times 2 -Exactly -ParameterFilter {
+            $Executable -eq 'cargo' -and $Arguments -contains 'cargo-binstall'
+        }
+        Should -Invoke Invoke-BootstrapCommand -ModuleName Bootstrap -Times 0 -ParameterFilter {
+            $Executable -like '*cargo-binstall*'
+        }
+    }
+
     It 'restricts archive acceptance to publisher metadata without source fallback' {
         $script:Settings.Method = 'binstall'
         Install-ReleasePlan $script:Settings -ArchiveOnly | Should -Match 'cargo-release-plan'
@@ -200,6 +233,23 @@ Describe 'External checker installation' {
         Install-CompatibilityChecker -ActionPath $action -Settings $script:CheckerSettings | Should -Match 'cargo-semver-checks'
         Should -Invoke Invoke-BootstrapCommand -ModuleName Bootstrap -Times 1 -ParameterFilter {
             $Executable -like '*cargo-binstall*' -and $Arguments -contains '=0.50.0'
+        }
+    }
+
+    It 'uses the bounded cargo-binstall bootstrap retry for the external checker' {
+        $script:BootstrapAttempts = 0
+        Mock Invoke-BootstrapCommand -ModuleName Bootstrap -ParameterFilter {
+            $Executable -eq 'cargo' -and $Arguments -contains 'cargo-binstall'
+        } {
+            $script:BootstrapAttempts++
+            if ($script:BootstrapAttempts -eq 1) { throw 'Transient checker bootstrap failure.' }
+        }
+
+        Install-CompatibilityChecker -ActionPath (Resolve-Path "$PSScriptRoot/..").Path -Settings $script:CheckerSettings |
+            Should -Match 'cargo-semver-checks'
+        Should -Invoke Invoke-BootstrapCommand -ModuleName Bootstrap -Times 2 -Exactly -ParameterFilter {
+            $Executable -eq 'cargo' -and $Arguments -contains 'cargo-binstall' -and
+            $Arguments -contains '=1.23.0'
         }
     }
 

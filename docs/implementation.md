@@ -94,7 +94,12 @@ pins or introduce runtime schema conversion.
 
 The published-source path uses `cargo install --version =<version> --locked`.
 The binstall path installs its exact installer and permits normal archive or
-source fallback into the same isolated `--root`. Published-archive acceptance must separately disable source
+source fallback into the same isolated `--root`. A shared bootstrap helper runs
+the exact manifest-selected `cargo install cargo-binstall` command and retries it
+once only after the first attempt fails. The retry remains blocking, so a second
+failure stops both controller and external-checker installation. A successful
+initial attempt does not run the retry.
+Published-archive acceptance must separately disable source
 fallback and use a clean root. The required published-installation workflow derives
 both methods for every non-macOS target directly from `release.json`. Each leg
 checks native runner identity, uses a unique installation root without executable
