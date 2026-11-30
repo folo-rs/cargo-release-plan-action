@@ -58,7 +58,7 @@ native acceptance continue to verify operating system and architecture rather
 than assuming an image version.
 
 CRP exposes CLI/artifact contracts: plan/report/prepared schema 8,
-decisions schema 2, compatibility schema 3 and release-context schema 2. It does not expose
+decisions schema 2, compatibility schema 4 and release-context schema 2. It does not expose
 a supported Rust library API. Source-mode controller versions come from source
 metadata, not executable caches or the published CRP pin; its checker is still
 separately pinned.

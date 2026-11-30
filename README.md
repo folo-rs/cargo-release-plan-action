@@ -174,7 +174,7 @@ assessment inputs; Rust enforces the compatible input combinations.
 The action's `version` operation still returns the executable's short version
 line, not schema discovery JSON. Invoke `cargo-release-plan version` directly
 for its workspace-free JSON schema inventory. The selected CLI uses plan/report/
-prepared schema 8, decisions schema 2, compatibility schema 3 and release-context schema 2;
+prepared schema 8, decisions schema 2, compatibility schema 4 and release-context schema 2;
 the action continues to pin exact tested tool installations.
 
 Planning reports carry defining-type `public_origins` and procedural-macro target
