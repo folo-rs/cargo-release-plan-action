@@ -77,12 +77,13 @@ Source mode uses a distinct installation root and never invokes the executable
 cache. Cargo metadata supplies the selected package version for executable
 verification, and `cargo install --path --locked --force` rebuilds from the
 selected checkout even if its declared version matches an existing binary.
-The bootstrap explicitly selects the installation compiler; consumer rustup
-overrides cannot silently select an older compiler.
+The source canary denies Rust warnings during this locked build. The bootstrap
+explicitly selects the installation compiler; consumer rustup overrides cannot
+silently select an older compiler.
 
 The read-only installation canary invokes the standalone `version` command
 before creating its consumer workspace and checks the supported schema inventory.
-It verifies compatibility schema 3 with `required_impact` alongside the source-bound
+It verifies compatibility schema 4 with `required_impact` alongside the source-bound
 schema-8 report, including defining-type origins, procedural-macro identity and
 explicit `no-baseline` and `unsupported-proc-macro` reasons with null comparison
 impacts. The macro fixture retains a public consumer contract so exclusion cannot

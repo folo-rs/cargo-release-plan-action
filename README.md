@@ -4,7 +4,7 @@ Reusable GitHub integration for `cargo-release-plan`, distributed independently
 from the Rust application in [folo-rs/folo](https://github.com/folo-rs/folo).
 
 `release.json` selects
-action 0.3.1, `cargo-release-plan` 0.8.11 and `cargo-semver-checks` 0.50.0,
+action 0.3.2, `cargo-release-plan` 0.9.1 and `cargo-semver-checks` 0.50.0,
 with Rust 1.98.1 and cargo-binstall 1.23.0. Action releases require exact-candidate
 published installation acceptance and maintainer authorization.
 See the [maintainer release procedure](docs/setup.md).
@@ -174,7 +174,7 @@ assessment inputs; Rust enforces the compatible input combinations.
 The action's `version` operation still returns the executable's short version
 line, not schema discovery JSON. Invoke `cargo-release-plan version` directly
 for its workspace-free JSON schema inventory. The selected CLI uses plan/report/
-prepared schema 8, decisions schema 2, compatibility schema 3 and release-context schema 2;
+prepared schema 8, decisions schema 2, compatibility schema 4 and release-context schema 2;
 the action continues to pin exact tested tool installations.
 
 Planning reports carry defining-type `public_origins` and procedural-macro target

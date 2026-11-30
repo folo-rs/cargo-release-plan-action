@@ -23,7 +23,7 @@ jobs:
           repository: folo-rs/folo
           # Match the paired CRP dependency candidate; published-installation acceptance remains separate.
           # Ref: docs/setup.md, "Version selection".
-          ref: 0ffa3a874f482f3b982cb4e3fd6c6b6dd2a11205
+          ref: 202d4958035e9d70a797f1c94fc085fcc9402592
           path: .source
           persist-credentials: false
       - uses: ./
@@ -36,6 +36,8 @@ jobs:
         env:
           # The source compiler must not inherit the consumer's older override.
           RUSTUP_TOOLCHAIN: 1.88.0
+          # Reject Rust warnings while compiling the exact locked source candidate.
+          RUSTFLAGS: -D warnings
       - name: Verify executable selection
         shell: pwsh
         env:
@@ -54,7 +56,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Source schema query failed.' }
           $identity = $identity | ConvertFrom-Json
           if ($identity.tool_version -cne $env:CRP_VERSION) { throw 'Schema query identifies a different source tool.' }
-          $schemas = @{ plan = 8; report = 8; prepared = 8; decisions = 2; compatibility = 3; release_context = 2 }
+          $schemas = @{ plan = 8; report = 8; prepared = 8; decisions = 2; compatibility = 4; release_context = 2 }
           foreach ($schema in $schemas.GetEnumerator()) {
               if ($identity.schemas.($schema.Key) -ne $schema.Value) { throw "Unsupported source $($schema.Key) schema." }
           }
