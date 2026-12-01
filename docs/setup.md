@@ -46,7 +46,7 @@ Consumer publication and promised native artifact production are unchanged.
 installation compiler, installer and native target/runner table. The selected
 combination is action 0.3.4, CRP 0.9.3, checker 0.50.0, Rust 1.98.1 and
 cargo-binstall 1.23.0. Source canaries use exact CRP 0.9.3 source
-f8f07d93236789f4e7b40b023f28e20b66fabab4 from the
+d67e01bf7a211be202795108cd9a5f4adb0dd2c6 from the
 [paired Folo release PR](https://github.com/folo-rs/folo/pull/1007). This source
 pin does not establish published-package or archive availability.
 
