@@ -71,7 +71,7 @@ mode reads registry availability without publishing authority. A successful
 dry-run is not completion, and a failed invocation can retain a partial outcome.
 Missing outcomes are not interchangeable with valid empty work.
 
-Native targets are x86_64 and aarch64 Linux and Windows, plus aarch64 macOS.
+Native targets are x86_64 and aarch64 Linux and Windows.
 Hosted runners follow latest stable image aliases where the alias preserves the
 target architecture. Linux and Windows ARM64 use architecture-specific labels
 until matching latest aliases exist.

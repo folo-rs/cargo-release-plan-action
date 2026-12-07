@@ -30,7 +30,7 @@ Describe 'Workflow artifact routing' {
     }
 
     It 'returns no batch only for a valid receipt with no request for the slot' {
-        Get-BatchRouting -Outcome $script:Outcome -Publication $script:Intent -Batches $TestDrive -Target 'aarch64-apple-darwin' |
+        Get-BatchRouting -Outcome $script:Outcome -Publication $script:Intent -Batches $TestDrive -Target 'aarch64-unknown-linux-gnu' |
             Should -BeNullOrEmpty
     }
 
@@ -154,7 +154,7 @@ Describe 'Published installation acceptance' -Tag Integration {
         $script:PublishedJobs = [regex]::Match($workflow, '(?ms)^jobs:\r?\n(.*)$').Groups[1].Value
     }
 
-    It 'generates fresh source and strict archive legs for every required target without scheduling macOS' {
+    It 'generates fresh source and strict archive legs for every manifest target' {
         $matrixJob = [regex]::Match($script:PublishedJobs, '(?ms)^  matrix:\r?\n(.*?)(?=^  install:)').Groups[1].Value
         $run = [regex]::Match($matrixJob, '(?s)        run: \|\r?\n(.*)$').Groups[1].Value
         $originalOutput = $env:GITHUB_OUTPUT
@@ -164,9 +164,9 @@ Describe 'Published installation acceptance' -Tag Integration {
             & ([scriptblock]::Create($run))
             $matrix = (Get-Content $env:GITHUB_OUTPUT -Raw).Trim().Substring('legs='.Length) | ConvertFrom-Json
             $release = Get-Content release.json -Raw | ConvertFrom-Json
-            $matrix.include.Count | Should -Be (@($release.platforms | Where-Object os -NE macOS).Count * 2)
+            $matrix.include.Count | Should -Be (@($release.platforms).Count * 2)
             @($matrix.include | Where-Object runner -Like 'macos*').Count | Should -Be 0
-            foreach ($platform in @($release.platforms | Where-Object os -NE macOS)) {
+            foreach ($platform in @($release.platforms)) {
                 $legs = @($matrix.include | Where-Object target -CEQ $platform.target)
                 $legs.Count | Should -Be 2
                 @($legs.runner | Select-Object -Unique) | Should -Be @($platform.runner)
@@ -180,8 +180,8 @@ Describe 'Published installation acceptance' -Tag Integration {
     }
 }
 
-Describe 'Advisory macOS validation boundaries' {
-    It 'still blocks required non-macOS <File> results of <Result>' -ForEach @(
+Describe 'Required validation aggregate boundaries' {
+    It 'blocks required <File> results of <Result>' -ForEach @(
         @{ File = 'validate.yml'; Result = 'failure' },
         @{ File = 'validate.yml'; Result = 'cancelled' },
         @{ File = 'validate.yml'; Result = 'skipped' },

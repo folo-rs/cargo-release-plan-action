@@ -13,7 +13,6 @@ $target = switch ("$env:RUNNER_OS-$env:RUNNER_ARCH") {
     Linux-ARM64 { 'aarch64-unknown-linux-gnu' }
     Windows-X64 { 'x86_64-pc-windows-msvc' }
     Windows-ARM64 { 'aarch64-pc-windows-msvc' }
-    macOS-ARM64 { 'aarch64-apple-darwin' }
     default { throw 'Unsupported native canary target.' }
 }
 try {

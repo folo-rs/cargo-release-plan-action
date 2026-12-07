@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "action_version": "0.3.5",
+  "action_version": "0.4.0",
   "install_toolchain": "1.98.1",
   "cargo_binstall_version": "1.23.0",
   "tools": {
@@ -11,7 +11,6 @@
     { "target": "x86_64-unknown-linux-gnu", "runner": "ubuntu-latest", "os": "Linux", "arch": "X64" },
     { "target": "aarch64-unknown-linux-gnu", "runner": "ubuntu-24.04-arm", "os": "Linux", "arch": "ARM64" },
     { "target": "x86_64-pc-windows-msvc", "runner": "windows-latest", "os": "Windows", "arch": "X64" },
-    { "target": "aarch64-pc-windows-msvc", "runner": "windows-11-arm", "os": "Windows", "arch": "ARM64" },
-    { "target": "aarch64-apple-darwin", "runner": "macos-latest", "os": "macOS", "arch": "ARM64" }
+    { "target": "aarch64-pc-windows-msvc", "runner": "windows-11-arm", "os": "Windows", "arch": "ARM64" }
   ]
 }
