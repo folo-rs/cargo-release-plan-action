@@ -23,7 +23,7 @@ jobs:
           repository: folo-rs/folo
           # Match the paired CRP dependency candidate; published-installation acceptance remains separate.
           # Ref: docs/setup.md, "Version selection".
-          ref: c0a4dd8d2ae23d2aaf2447782c8fda96d9792e96
+          ref: 41e19adfac768b112d74d27246c43f04ce27dfb6
           path: .source
           persist-credentials: false
       - uses: ./
