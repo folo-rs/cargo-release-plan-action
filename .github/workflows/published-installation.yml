@@ -38,7 +38,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $release = Get-Content release.json -Raw | ConvertFrom-Json
-          $platforms = @($release.platforms | Where-Object os -NE 'macOS')
+          $platforms = @($release.platforms)
           if ($platforms.Count -eq 0) { throw 'No required native installation targets declared.' }
           $legs = @(foreach ($platform in $platforms) {
               foreach ($method in @('install', 'binstall')) {

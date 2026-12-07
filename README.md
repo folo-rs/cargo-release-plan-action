@@ -4,7 +4,7 @@ Reusable GitHub integration for `cargo-release-plan`, distributed independently
 from the Rust application in [folo-rs/folo](https://github.com/folo-rs/folo).
 
 `release.json` selects
-action 0.3.5, `cargo-release-plan` 0.9.4 and `cargo-semver-checks` 0.50.0,
+action 0.4.0, `cargo-release-plan` 0.9.4 and `cargo-semver-checks` 0.50.0,
 with Rust 1.98.1 and cargo-binstall 1.23.0. Action releases require exact-candidate
 published installation acceptance and maintainer authorization.
 See the [maintainer release procedure](docs/setup.md).
@@ -34,11 +34,7 @@ Invoke-Pester -Path tests -CI
 actionlint -ignore '^unexpected key "queue" for "concurrency" section\.'
 ```
 
-The hosted workflow pins Pester and actionlint, and exercises Linux, Windows and
-macOS. [macOS validation is advisory](docs/setup.md#advisory-macos-validation)
-because hosted capacity is unreliable; merges need not wait for queued macOS
-jobs. Agents must keep these checks green and fix observed regressions.
-Publication still requires native macOS installation and all promised artifacts.
+The hosted workflow pins Pester and actionlint, and exercises Linux and Windows.
 Rust release policy and its tests belong in the application repository.
 Maintainer documentation describes the [design](docs/design.md) and
 [implementation](docs/implementation.md). The
