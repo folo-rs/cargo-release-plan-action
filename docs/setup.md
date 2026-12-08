@@ -24,7 +24,7 @@ The integration does not mutate repository rules.
 installation compiler, installer and native target/runner table. The selected
 combination is action 0.4.2, CRP 0.9.6, checker 0.50.0, Rust 1.98.1 and
 cargo-binstall 1.23.0. Source canaries use exact CRP 0.9.6 source
-7db24e37f6d425ce53195838f96b1e5825f4e5e9 from the
+c405f9c97edf09b6ed94186b7812f2562f388202 from the
 [paired Folo release PR](https://github.com/folo-rs/folo/pull/1032). This source
 pin does not establish published-package or archive availability.
 
