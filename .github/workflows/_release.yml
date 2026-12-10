@@ -87,7 +87,7 @@ jobs:
           CRP_OUTPUT: ${{ runner.temp }}/intent/publication.json
         run: ./.release-plan-action/scripts/Invoke-ReleasePlan.ps1
       - name: Upload immutable publication
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.run_attempt == 1
         with:
           name: crp-${{ inputs.scope }}-${{ github.run_id }}-publication
@@ -143,7 +143,7 @@ jobs:
         run: ./.release-plan-action/scripts/Invoke-ReleasePlan.ps1
       - name: Upload registry outcome for ${{ inputs.scope }}
         id: upload
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: crp-${{ inputs.scope }}-${{ github.run_id }}-${{ github.run_attempt }}-registry-outcome
@@ -201,7 +201,7 @@ jobs:
         run: ./.release-plan-action/scripts/Invoke-ReleasePlan.ps1
       - name: Upload GitHub outcome for ${{ inputs.scope }}
         id: upload
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && !cancelled()
         with:
           name: crp-${{ inputs.scope }}-${{ github.run_id }}-${{ github.run_attempt }}-github-outcome
@@ -290,7 +290,7 @@ jobs:
           & ./.release-plan-action/scripts/Invoke-ReleasePlan.ps1
       - name: Upload native outcome for ${{ inputs.scope }}
         id: upload
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && steps.batch.outputs.path != ''
         with:
           name: crp-${{ inputs.scope }}-${{ github.run_id }}-${{ github.run_attempt }}-binaries-${{ matrix.target }}-outcome
@@ -364,7 +364,7 @@ jobs:
           if (Test-Path "$env:RUNNER_TEMP/report.md") {
               Get-Content "$env:RUNNER_TEMP/report.md" -Raw >> $env:GITHUB_STEP_SUMMARY
           }
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: crp-${{ inputs.scope }}-${{ github.run_id }}-${{ github.run_attempt }}-report
