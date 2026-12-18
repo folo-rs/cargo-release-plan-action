@@ -22,10 +22,10 @@ The integration does not mutate repository rules.
 
 `release.json` owns the independent `action_version`, exact `tools` versions,
 installation compiler, installer and native target/runner table. The selected
-combination is action 0.4.4, CRP 0.9.7, checker 0.50.0, Rust 1.98.1 and
-cargo-binstall 1.23.0. Source canaries use exact CRP 0.9.7 source
-a3075584841d13dae02cf3f434a842e23908d8a6 from the
-[paired Folo release PR](https://github.com/folo-rs/folo/pull/1046). This source
+combination is action 0.4.5, CRP 0.9.8, checker 0.50.0, Rust 1.98.1 and
+cargo-binstall 1.23.0. Source canaries use exact CRP 0.9.8 source
+5fa441327b688b0ac07724026556e647fab9685a from the
+[paired Folo release PR](https://github.com/folo-rs/folo/pull/1055). This source
 pin does not establish published-package or archive availability.
 
 Validation, installation and consumer workflows use `ubuntu-latest` and
@@ -99,7 +99,7 @@ is registered on main. It is not a first-merge bootstrap prerequisite. The same
 validation is already available through the PR checks:
 
 ```powershell
-gh workflow run validate-release.yml --ref CANDIDATE_BRANCH -f version=0.4.4
+gh workflow run validate-release.yml --ref CANDIDATE_BRANCH -f version=0.4.5
 ```
 
 ## Consumer permissions and environment
