@@ -171,16 +171,33 @@ targets = ["x86_64-unknown-linux-gnu"]
     $env:CRP_OUTPUT = Join-Path $artifacts 'selected-compatibility'
     & "$PSScriptRoot/../scripts/Invoke-ReleasePlan.ps1"
     $comparison = Get-Content (Join-Path $env:CRP_OUTPUT 'compatibility.json') -Raw | ConvertFrom-Json
-    if ($comparison.schema_version -ne $schemas.compatibility -or -not $comparison.completed -or $comparison.checker -notmatch '0\.50\.0' -or
-        $comparison.packages.Count -ne 1 -or $comparison.packages[0].compared -or
-        $comparison.packages[0].PSObject.Properties.Name -notcontains 'required_impact' -or
-        $null -ne $comparison.packages[0].required_impact -or
-        $comparison.packages[0].not_compared_reason -cne 'no-baseline') {
-        throw 'Real checker canary must run while an unpublished comparison remains explicitly unavailable.'
+    if ($comparison.schema_version -ne $schemas.compatibility -or -not $comparison.completed -or $comparison.findings -or
+        $comparison.checker -notmatch '0\.50\.0' -or
+        $comparison.packages.Count -ne 1 -or -not $comparison.packages[0].compared -or
+        $comparison.packages[0].baseline_version -cne '0.1.0' -or
+        $comparison.packages[0].PSObject.Properties.Name -notcontains 'required_impact') {
+        throw 'Real checker canary must compare changed anchored source with its Git baseline.'
     }
 
-    # Unsupported macro targets need explicit exclusion evidence, not a fabricated comparison.
     $libraryManifest = Get-Content $manifestPath -Raw
+    $lockfilePath = Join-Path $fixture 'Cargo.lock'
+    $libraryLockfile = Get-Content $lockfilePath -Raw
+    $libraryManifest.Replace($packageName, "$packageName-unanchored") | Set-Content $manifestPath -NoNewline
+    Invoke-BootstrapCommand cargo @('+1.98.1', 'generate-lockfile', '--offline', '--manifest-path', $manifestPath)
+    $env:CRP_OUTPUT = Join-Path $artifacts 'unanchored-compatibility'
+    & "$PSScriptRoot/../scripts/Invoke-ReleasePlan.ps1"
+    $unanchored = Get-Content (Join-Path $env:CRP_OUTPUT 'compatibility.json') -Raw | ConvertFrom-Json
+    if ($unanchored.schema_version -ne $schemas.compatibility -or -not $unanchored.completed -or $unanchored.findings -or
+        $unanchored.packages.Count -ne 1 -or $unanchored.packages[0].compared -or
+        $unanchored.packages[0].PSObject.Properties.Name -notcontains 'required_impact' -or
+        $null -ne $unanchored.packages[0].required_impact -or $null -ne $unanchored.packages[0].baseline_version -or
+        $unanchored.packages[0].not_compared_reason -cne 'no-baseline') {
+        throw 'Unanchored comparison must preserve the explicit no-baseline contract.'
+    }
+    $libraryManifest | Set-Content $manifestPath -NoNewline
+    $libraryLockfile | Set-Content $lockfilePath -NoNewline
+
+    # Unsupported macro targets need explicit exclusion evidence, not a fabricated comparison.
     $libraryManifest.Replace('[lib]', "[lib]`nproc-macro = true") | Set-Content $manifestPath -NoNewline
     '' | Set-Content (Join-Path $fixture 'lib.rs')
     $env:CRP_OUTPUT = Join-Path $artifacts 'macro-compatibility'
