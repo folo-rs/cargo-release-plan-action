@@ -182,20 +182,50 @@ targets = ["x86_64-unknown-linux-gnu"]
     $libraryManifest = Get-Content $manifestPath -Raw
     $lockfilePath = Join-Path $fixture 'Cargo.lock'
     $libraryLockfile = Get-Content $lockfilePath -Raw
-    $libraryManifest.Replace($packageName, "$packageName-unanchored") | Set-Content $manifestPath -NoNewline
-    Invoke-BootstrapCommand cargo @('+1.98.1', 'generate-lockfile', '--offline', '--manifest-path', $manifestPath)
-    $env:CRP_OUTPUT = Join-Path $artifacts 'unanchored-compatibility'
-    & "$PSScriptRoot/../scripts/Invoke-ReleasePlan.ps1"
-    $unanchored = Get-Content (Join-Path $env:CRP_OUTPUT 'compatibility.json') -Raw | ConvertFrom-Json
-    if ($unanchored.schema_version -ne $schemas.compatibility -or -not $unanchored.completed -or $unanchored.findings -or
-        $unanchored.packages.Count -ne 1 -or $unanchored.packages[0].compared -or
-        $unanchored.packages[0].PSObject.Properties.Name -notcontains 'required_impact' -or
-        $null -ne $unanchored.packages[0].required_impact -or $null -ne $unanchored.packages[0].baseline_version -or
-        $unanchored.packages[0].not_compared_reason -cne 'no-baseline') {
-        throw 'Unanchored comparison must preserve the explicit no-baseline contract.'
+    $newLibraryPath = Join-Path $fixture 'new-library'
+    try {
+        $libraryManifest.Replace(
+            '[package.metadata.docs.rs]',
+            "[dependencies]`nnew-library = { path = `"new-library`", version = `"=0.1.0`" }`n`n[workspace]`nmembers = [`".`", `"new-library`"]`n`n[package.metadata.docs.rs]"
+        ) | Set-Content $manifestPath -NoNewline
+        New-Item $newLibraryPath -ItemType Directory -Force | Out-Null
+        @'
+[package]
+name = "new-library"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "lib.rs"
+'@ | Set-Content (Join-Path $newLibraryPath 'Cargo.toml') -NoNewline
+        'pub fn helper() {}' | Set-Content (Join-Path $newLibraryPath 'lib.rs') -NoNewline
+        Invoke-BootstrapCommand cargo @('+1.98.1', 'generate-lockfile', '--offline', '--manifest-path', $manifestPath)
+        # Changed-package discovery reads Git state, so stage the new package with the other fixture changes.
+        Invoke-BootstrapCommand git @('-C', $fixture, 'add', '.')
+        $env:CRP_OUTPUT = Join-Path $artifacts 'unanchored-compatibility'
+        & "$PSScriptRoot/../scripts/Invoke-ReleasePlan.ps1"
+        $unanchored = Get-Content (Join-Path $env:CRP_OUTPUT 'compatibility.json') -Raw | ConvertFrom-Json
+        $unanchoredNewLibrary = @($unanchored.packages | Where-Object { $_.name -ceq 'new-library' })
+        $unanchoredAnchored = @($unanchored.packages | Where-Object { $_.name -ceq $packageName })
+        if ($unanchored.schema_version -ne $schemas.compatibility -or -not $unanchored.completed -or
+            $unanchored.findings -or $unanchored.packages.Count -ne 2 -or $unanchoredNewLibrary.Count -ne 1 -or
+            $unanchoredAnchored.Count -ne 1 -or -not $unanchoredAnchored[0].compared -or
+            $unanchoredNewLibrary[0].compared -or
+            $unanchoredNewLibrary[0].PSObject.Properties.Name -notcontains 'required_impact' -or
+            $null -ne $unanchoredNewLibrary[0].required_impact -or
+            $null -ne $unanchoredNewLibrary[0].baseline_version -or
+            $unanchoredNewLibrary[0].not_compared_reason -cne 'no-baseline') {
+            throw 'Unanchored comparison must preserve the explicit no-baseline contract.'
+        }
     }
-    $libraryManifest | Set-Content $manifestPath -NoNewline
-    $libraryLockfile | Set-Content $lockfilePath -NoNewline
+    finally {
+        $libraryManifest | Set-Content $manifestPath -NoNewline
+        $libraryLockfile | Set-Content $lockfilePath -NoNewline
+        Invoke-BootstrapCommand git @('-C', $fixture, 'reset', '--quiet', '--', '.')
+        if (Test-Path -LiteralPath $newLibraryPath) {
+            Remove-Item -LiteralPath $newLibraryPath -Recurse -Force
+        }
+    }
 
     # Unsupported macro targets need explicit exclusion evidence, not a fabricated comparison.
     $libraryManifest.Replace('[lib]', "[lib]`nproc-macro = true") | Set-Content $manifestPath -NoNewline
