@@ -171,16 +171,63 @@ targets = ["x86_64-unknown-linux-gnu"]
     $env:CRP_OUTPUT = Join-Path $artifacts 'selected-compatibility'
     & "$PSScriptRoot/../scripts/Invoke-ReleasePlan.ps1"
     $comparison = Get-Content (Join-Path $env:CRP_OUTPUT 'compatibility.json') -Raw | ConvertFrom-Json
-    if ($comparison.schema_version -ne $schemas.compatibility -or -not $comparison.completed -or $comparison.checker -notmatch '0\.50\.0' -or
-        $comparison.packages.Count -ne 1 -or $comparison.packages[0].compared -or
-        $comparison.packages[0].PSObject.Properties.Name -notcontains 'required_impact' -or
-        $null -ne $comparison.packages[0].required_impact -or
-        $comparison.packages[0].not_compared_reason -cne 'no-baseline') {
-        throw 'Real checker canary must run while an unpublished comparison remains explicitly unavailable.'
+    if ($comparison.schema_version -ne $schemas.compatibility -or -not $comparison.completed -or $comparison.findings -or
+        $comparison.checker -notmatch '0\.50\.0' -or
+        $comparison.packages.Count -ne 1 -or -not $comparison.packages[0].compared -or
+        $comparison.packages[0].baseline_version -cne '0.1.0' -or
+        $comparison.packages[0].PSObject.Properties.Name -notcontains 'required_impact') {
+        throw 'Real checker canary must compare changed anchored source with its Git baseline.'
+    }
+
+    $libraryManifest = Get-Content $manifestPath -Raw
+    $lockfilePath = Join-Path $fixture 'Cargo.lock'
+    $libraryLockfile = Get-Content $lockfilePath -Raw
+    $newLibraryPath = Join-Path $fixture 'new-library'
+    try {
+        $libraryManifest.Replace(
+            '[package.metadata.docs.rs]',
+            "[dependencies]`nnew-library = { path = `"new-library`", version = `"=0.1.0`" }`n`n[workspace]`nmembers = [`".`", `"new-library`"]`n`n[package.metadata.docs.rs]"
+        ) | Set-Content $manifestPath -NoNewline
+        New-Item $newLibraryPath -ItemType Directory -Force | Out-Null
+        @'
+[package]
+name = "new-library"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+path = "lib.rs"
+'@ | Set-Content (Join-Path $newLibraryPath 'Cargo.toml') -NoNewline
+        'pub fn helper() {}' | Set-Content (Join-Path $newLibraryPath 'lib.rs') -NoNewline
+        Invoke-BootstrapCommand cargo @('+1.98.1', 'generate-lockfile', '--offline', '--manifest-path', $manifestPath)
+        # Changed-package discovery reads Git state, so stage the new package with the other fixture changes.
+        Invoke-BootstrapCommand git @('-C', $fixture, 'add', '.')
+        $env:CRP_OUTPUT = Join-Path $artifacts 'unanchored-compatibility'
+        & "$PSScriptRoot/../scripts/Invoke-ReleasePlan.ps1"
+        $unanchored = Get-Content (Join-Path $env:CRP_OUTPUT 'compatibility.json') -Raw | ConvertFrom-Json
+        $unanchoredNewLibrary = @($unanchored.packages | Where-Object { $_.name -ceq 'new-library' })
+        $unanchoredAnchored = @($unanchored.packages | Where-Object { $_.name -ceq $packageName })
+        if ($unanchored.schema_version -ne $schemas.compatibility -or -not $unanchored.completed -or
+            $unanchored.findings -or $unanchored.packages.Count -ne 2 -or $unanchoredNewLibrary.Count -ne 1 -or
+            $unanchoredAnchored.Count -ne 1 -or -not $unanchoredAnchored[0].compared -or
+            $unanchoredNewLibrary[0].compared -or
+            $unanchoredNewLibrary[0].PSObject.Properties.Name -notcontains 'required_impact' -or
+            $null -ne $unanchoredNewLibrary[0].required_impact -or
+            $null -ne $unanchoredNewLibrary[0].baseline_version -or
+            $unanchoredNewLibrary[0].not_compared_reason -cne 'no-baseline') {
+            throw 'Unanchored comparison must preserve the explicit no-baseline contract.'
+        }
+    }
+    finally {
+        $libraryManifest | Set-Content $manifestPath -NoNewline
+        $libraryLockfile | Set-Content $lockfilePath -NoNewline
+        Invoke-BootstrapCommand git @('-C', $fixture, 'reset', '--quiet', '--', '.')
+        if (Test-Path -LiteralPath $newLibraryPath) {
+            Remove-Item -LiteralPath $newLibraryPath -Recurse -Force
+        }
     }
 
     # Unsupported macro targets need explicit exclusion evidence, not a fabricated comparison.
-    $libraryManifest = Get-Content $manifestPath -Raw
     $libraryManifest.Replace('[lib]', "[lib]`nproc-macro = true") | Set-Content $manifestPath -NoNewline
     '' | Set-Content (Join-Path $fixture 'lib.rs')
     $env:CRP_OUTPUT = Join-Path $artifacts 'macro-compatibility'
