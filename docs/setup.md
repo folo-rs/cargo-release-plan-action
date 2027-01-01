@@ -22,10 +22,10 @@ The integration does not mutate repository rules.
 
 `release.json` owns the independent `action_version`, exact `tools` versions,
 installation compiler, installer and native target/runner table. The selected
-combination is action 0.5.2, CRP 0.11.0, checker 0.50.0, Rust 1.98.1 and
-cargo-binstall 1.23.0. Source canaries use exact CRP 0.11.0 source
-56bbefdc68cf8345bba54bbbba35508b5a59ceb4 from the
-[paired Folo release PR](https://github.com/folo-rs/folo/pull/1062). This source
+combination is action 0.5.3, CRP 0.11.1, checker 0.50.0, Rust 1.98.1 and
+cargo-binstall 1.23.0. Source canaries use exact CRP 0.11.1 source
+d326f176ed464313e8ccd23d3f8d3094c7bd5f78 from the
+[paired Folo release PR](https://github.com/folo-rs/folo/pull/1065). This source
 pin does not establish published-package or archive availability.
 
 Validation, installation and consumer workflows use `ubuntu-latest` and
@@ -41,9 +41,9 @@ a supported Rust library API. Source-mode controller versions come from source
 metadata, not executable caches or the published CRP pin; its checker is still
 separately pinned.
 
-A patch action increment covers the exact tool-pin update for CRP 0.11.0, which
-upgrades its internal `mimalloc` dependency and refreshes binary lockfile
-dependencies while preserving CLI inputs, publication retry behavior and artifact
+A patch action increment covers the exact tool-pin update for CRP 0.11.1, which
+updates its README skill-installation instructions and `crp_versioning` doc
+comment while preserving CLI inputs, publication retry behavior and artifact
 schemas. Compatibility comparisons use detached Git worktrees at each package's
 Git anchor commit instead of crates.io registry baselines, so `no-baseline`
 applies to unanchored packages. Retry classification exercises transient and
@@ -103,7 +103,7 @@ is registered on main. It is not a first-merge bootstrap prerequisite. The same
 validation is already available through the PR checks:
 
 ```powershell
-gh workflow run validate-release.yml --ref CANDIDATE_BRANCH -f version=0.5.2
+gh workflow run validate-release.yml --ref CANDIDATE_BRANCH -f version=0.5.3
 ```
 
 ## Consumer permissions and environment
