@@ -22,10 +22,10 @@ The integration does not mutate repository rules.
 
 `release.json` owns the independent `action_version`, exact `tools` versions,
 installation compiler, installer and native target/runner table. The selected
-combination is action 0.5.1, CRP 0.10.1, checker 0.50.0, Rust 1.98.1 and
-cargo-binstall 1.23.0. Source canaries use exact CRP 0.10.1 source
-c860c94af2e3fd5ad6abed00be1c535ebf8800b5 from the
-[paired Folo release PR](https://github.com/folo-rs/folo/pull/1063). This source
+combination is action 0.5.2, CRP 0.11.0, checker 0.50.0, Rust 1.98.1 and
+cargo-binstall 1.23.0. Source canaries use exact CRP 0.11.0 source
+56bbefdc68cf8345bba54bbbba35508b5a59ceb4 from the
+[paired Folo release PR](https://github.com/folo-rs/folo/pull/1062). This source
 pin does not establish published-package or archive availability.
 
 Validation, installation and consumer workflows use `ubuntu-latest` and
@@ -41,13 +41,14 @@ a supported Rust library API. Source-mode controller versions come from source
 metadata, not executable caches or the published CRP pin; its checker is still
 separately pinned.
 
-The independent action minor increment covers CRP 0.10.0's breaking
-`check-compatibility` baseline-selection change. Compatibility comparisons use
-detached Git worktrees at each package's Git anchor commit instead of crates.io
-registry baselines, so `no-baseline` applies to unanchored packages. The action
-preserves its inputs, publication retry behavior and artifact schemas. Retry
-classification exercises transient and permanent failures, including uncertain
-writes, and the compatible external checker remains separately pinned.
+A patch action increment covers the exact tool-pin update for CRP 0.11.0, which
+upgrades its internal `mimalloc` dependency and refreshes binary lockfile
+dependencies while preserving CLI inputs, publication retry behavior and artifact
+schemas. Compatibility comparisons use detached Git worktrees at each package's
+Git anchor commit instead of crates.io registry baselines, so `no-baseline`
+applies to unanchored packages. Retry classification exercises transient and
+permanent failures, including uncertain writes, and the compatible external
+checker remains separately pinned.
 Native source preparation installs the selected compiler without updating the
 shared Rustup executable. Planning and compatibility contracts
 include defining-type origins and explicit unsupported procedural-macro evidence.
@@ -102,7 +103,7 @@ is registered on main. It is not a first-merge bootstrap prerequisite. The same
 validation is already available through the PR checks:
 
 ```powershell
-gh workflow run validate-release.yml --ref CANDIDATE_BRANCH -f version=0.5.1
+gh workflow run validate-release.yml --ref CANDIDATE_BRANCH -f version=0.5.2
 ```
 
 ## Consumer permissions and environment
